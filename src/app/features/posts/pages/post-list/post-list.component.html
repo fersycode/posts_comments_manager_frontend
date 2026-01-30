@@ -1,0 +1,75 @@
+<div class="container py-4">
+  <!-- Header -->
+  <div class="row mb-4 align-items-center">
+    <div class="col">
+      <p class="lead text-muted mb-0">Manage and organize your posts</p>
+    </div>
+
+    <div class="col-auto">
+      <a routerLink="/posts/new" class="btn btn-glass-primary">
+        <i class="bi bi-plus-lg me-2"></i>
+        New Post
+      </a>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="row mb-4">
+    <div class="col-md-6 mx-auto">
+      <app-search-bar
+        placeholder="Search posts by title, content, or author..."
+        [resultCount]="postsService.searchTerm() ? postsService.filteredPosts().length : null"
+        (search)="onSearch($event)"
+        (clear)="clearSearch()"
+      />
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (postsService.loading()) {
+    <app-loading-spinner
+      message="Cargando posts..."
+      [showMessage]="true"
+      [size]="3"
+      color="primary"
+      [minHeight]="300"
+    />
+  }
+
+  <!-- Empty State -->
+  @else if (postsService.filteredPosts().length === 0) {
+    <app-empty-state
+      [icon]="postsService.searchTerm() ? '🔍' : '📭'"
+      [title]="postsService.searchTerm() ? 'No posts found' : 'No posts yet'"
+      [message]="
+        postsService.searchTerm()
+          ? 'Try adjusting your search criteria'
+          : 'Get started by creating your first post'
+      "
+      [buttonText]="postsService.searchTerm() ? '' : 'Create Your First Post'"
+      [buttonLink]="postsService.searchTerm() ? '' : '/posts/new'"
+      buttonIcon="bi bi-plus-circle"
+    />
+  }
+
+  <!-- Posts Grid -->
+  @else {
+    <div class="row">
+      @for (post of postsService.filteredPosts(); track post._id) {
+        <div class="col-md-6 col-lg-4 mb-4">
+          <app-post-card [post]="post" (delete)="deletePost(post._id, post.title)" />
+        </div>
+      }
+    </div>
+
+    <!-- Results Summary -->
+    <div class="row mt-4">
+      <div class="col text-center">
+        <p class="text-muted">
+          Showing {{ postsService.filteredPosts().length }} of
+          {{ postsService.posts().length }} posts
+        </p>
+      </div>
+    </div>
+  }
+</div>

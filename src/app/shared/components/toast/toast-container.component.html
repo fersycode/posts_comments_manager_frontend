@@ -1,0 +1,23 @@
+<div class="toast-container">
+  @for (toast of toastService.toasts(); track toast) {
+    <div class="toast glass {{ toast.type }}" [class.removing]="toast.removing">
+      <i
+        class="bi"
+        [ngClass]="{
+          'bi-info-circle': toast.type === 'info',
+          'bi-exclamation-triangle': toast.type === 'warning',
+          'bi-check-circle': toast.type === 'success',
+          'bi-x-circle': toast.type === 'danger',
+        }"
+      ></i>
+
+      <span>{{ toast.message }}</span>
+
+      @if (toast.actionText) {
+        <button (click)="toast.action?.()">
+          {{ toast.actionText }}
+        </button>
+      }
+    </div>
+  }
+</div>

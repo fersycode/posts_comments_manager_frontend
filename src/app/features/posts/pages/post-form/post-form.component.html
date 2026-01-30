@@ -1,0 +1,167 @@
+<div class="container py-5">
+  <!-- Header con botones -->
+  <div class="header-wrapper">
+    <div class="header-content">
+      <h1 class="page-title">{{ isEditMode() ? 'Edit post' : 'Create a new post' }}</h1>
+      <p class="page-subtitle">
+        {{
+          isEditMode()
+            ? 'Refine your ideas and make them clearer.'
+            : 'Start with a clear idea — you can always improve it later.'
+        }}
+      </p>
+    </div>
+
+    <div class="action-buttons">
+      <button type="button" class="btn-glass" (click)="onCancel()" [disabled]="submitting()">
+        <i class="bi bi-x-lg"></i>
+        <span>Cancel</span>
+      </button>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="submitting() || postForm.invalid"
+        (click)="onSubmit()"
+      >
+        <span *ngIf="submitting()" class="spinner-border spinner-border-sm me-2"></span>
+        <i
+          *ngIf="!submitting()"
+          class="bi"
+          [ngClass]="isEditMode() ? 'bi-check-circle-fill' : 'bi-plus-circle-fill'"
+        ></i>
+        <span>
+          {{
+            submitting()
+              ? isEditMode()
+                ? 'Updating...'
+                : 'Creating...'
+              : isEditMode()
+                ? 'Update Post'
+                : 'Create Post'
+          }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <ng-container *ngIf="loading(); else formContent">
+    <app-loading-spinner
+      message="Loading..."
+      [showMessage]="true"
+      [size]="3"
+      color="primary"
+      [minHeight]="300"
+    ></app-loading-spinner>
+  </ng-container>
+
+  <!-- Form -->
+  <ng-template #formContent>
+    <div class="row">
+      <div class="col-lg-9 col-xl-8 mx-auto">
+        <div class="glass-card fade-in">
+          <form [formGroup]="postForm" (ngSubmit)="onSubmit()">
+            <!-- Title -->
+            <div class="form-group">
+              <label for="title" class="form-label">
+                <i class="bi bi-type"></i>
+                Title
+              </label>
+              <input
+                type="text"
+                id="title"
+                formControlName="title"
+                class="glass-input"
+                [class.is-invalid]="
+                  postForm.get('title')?.invalid && postForm.get('title')?.touched
+                "
+                placeholder="Enter post title..."
+              />
+              <div class="field-footer">
+                <small class="field-hint">Keep it short and descriptive.</small>
+                <small class="char-count">{{ getCharacterCount('title') }} / 3 min</small>
+              </div>
+              <div
+                class="invalid-feedback"
+                *ngIf="postForm.get('title')?.invalid && postForm.get('title')?.touched"
+              >
+                <i class="bi bi-exclamation-circle"></i>
+                {{ getFieldError('title') }}
+              </div>
+            </div>
+
+            <!-- Author -->
+            <div class="form-group">
+              <label for="author" class="form-label">
+                <i class="bi bi-person-circle"></i>
+                Author
+              </label>
+              <input
+                type="text"
+                id="author"
+                formControlName="author"
+                class="glass-input"
+                [class.is-invalid]="
+                  postForm.get('author')?.invalid && postForm.get('author')?.touched
+                "
+                placeholder="Enter author name..."
+              />
+              <div
+                class="invalid-feedback"
+                *ngIf="postForm.get('author')?.invalid && postForm.get('author')?.touched"
+              >
+                <i class="bi bi-exclamation-circle"></i>
+                {{ getFieldError('author') }}
+              </div>
+            </div>
+            <div class="mb-4">
+              <div class="form-group">
+                <label for="author" class="form-label">
+                  <i class="bi bi-image"></i>
+                  Imagen </label
+                ><app-image-upload
+                  [existingImageUrl]="existingImageUrl"
+                  (fileSelected)="onFileSelected($event)"
+                  (removeExisting)="onRemoveExistingImage()"
+                ></app-image-upload>
+              </div>
+            </div>
+            <!-- Body -->
+            <div class="form-group">
+              <label for="body" class="form-label">
+                <i class="bi bi-card-text"></i>
+                Content
+              </label>
+              <textarea
+                id="body"
+                formControlName="body"
+                class="glass-input"
+                [class.is-invalid]="postForm.get('body')?.invalid && postForm.get('body')?.touched"
+                rows="10"
+                placeholder="Write your post content here..."
+              ></textarea>
+              <div class="field-footer">
+                <small class="field-hint">This is where your idea takes shape.</small>
+                <small class="char-count">{{ getCharacterCount('body') }} / 10 min</small>
+              </div>
+              <div
+                class="invalid-feedback"
+                *ngIf="postForm.get('body')?.invalid && postForm.get('body')?.touched"
+              >
+                <i class="bi bi-exclamation-circle"></i>
+                {{ getFieldError('body') }}
+              </div>
+            </div>
+
+            <!-- Form emotion -->
+            <div *ngIf="postForm.dirty && !postForm.invalid" class="form-emotion slide-down">
+              <i class="bi bi-lightbulb-fill"></i>
+              <span>You're making progress — don't forget to save!</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>
